@@ -6,7 +6,8 @@
 <link rel="canonical" href="https://caepocket.cn/">
 <style>*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{font:14px/1.52 "Segoe UI",system-ui,sans-serif}
 button{font-family:inherit}#projects [hidden]{display:none!important}#my-studies{padding-top:10px}
-#load-note{position:fixed;z-index:3;bottom:16px;left:50%;transform:translateX(-50%);max-width:94%;background:#103841;color:white;padding:10px 18px;border-radius:10px}
+#load-note{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+width:max-content;max-width:94vw;background:#103841;color:white;padding:10px 14px;border-radius:10px;text-align:center;font-variant-numeric:tabular-nums}
 #trial #load-note button{color:white;padding:5px 10px}
 #trial #load-note button:hover{color:#103841}
 #my-studies{color:#103841;border-top:1px solid #c6d8d8}
@@ -32,6 +33,8 @@ html:lang(en) #projects .projectFolder>summary{line-height:1.4;padding:12px 0}
 html:lang(en) #free2 .fx-title{gap:4px;padding-inline:6px}
 html:lang(en) #free2 .fx-title button{padding-inline:5px}
 html:lang(en) #free2 #fx-tools{display:grid;grid-template-columns:repeat(3,1fr)}
+html:lang(en) #solidLab .sl-camera{width:max-content;gap:4px}
+html:lang(en) #solidLab .sl-camera button{min-width:42px;white-space:nowrap;padding-inline:6px}
 html:lang(en) #solidLab .sl-foot button{font-size:12px;padding:5px 3px}
 html:lang(en) .sl-row>*{min-width:0}
 html:lang(en) #free2 .fx-group button{white-space:normal}
@@ -87,7 +90,18 @@ html:lang(en) #trial .actions svg{flex:none}
   })) if (allowed.includes(q.get(name))) dest.searchParams.set(name,q.get(name))
   location.replace(dest.href)
 })()
-</script></head><body><main id="projects"><style>
+</script></head><body><script>
+window.pocketEarly=[]
+window.pocketCapture=e=>{
+  if(!e.isTrusted||window.pocketEarly.length>=6)return
+  for(const [selector,name] of [['#trial-create','model_click'],
+    ['#trial-plate,#trial-again,#trial-bar','example_click'],['#trial a[href$=".apk"]','apk_click'],
+    ['#trial a[href="https://github.com/Amano-Tooko/cae-lanes"]','repo_click']]){
+    if(e.target.closest?.(selector)){window.pocketEarly.push(name);break}
+  }
+}
+document.addEventListener('click',window.pocketCapture,true)
+</script><main id="projects"><style>
 body[data-tab=projects] main{display:block;background:#f5f8f8;height:auto}
 body[data-tab=projects] main>header{display:none}
 #projects{--pad:max(5vw, (100% - 1160px)/2);padding:0 var(--pad) 64px;overflow:visible;background:#f5f8f8}
@@ -195,23 +209,160 @@ body[data-tab=projects] main>header{display:none}
 <div class="actions">
 <button id="trial-create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4M13 21h8"/></svg>立即开始建模</button>
 <button id="trial-plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>体验仿真算例</button>
-<a class="launch" href="https://github.com/Amano-Tooko/cae-lanes/releases/download/v0.8.1/CAE-Pocket-beta.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 Android</a>
+<a class="launch" href="https://github.com/Amano-Tooko/cae-lanes/releases/download/v0.9.0/CAE-Pocket-beta.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 Android</a>
 </div>
 <small>免安装、免注册。从空白画布开始，或试算预设开孔板。</small>
 <div id="load-note" hidden>
 <span id="lite-status" role="status"></span> <button id="lite-retry" hidden>重试</button>
 <button id="lite-refresh" hidden>刷新首页</button>
-</div><script>// Only the static root may request this one same-origin document. The full offline page never fetches code.
+</div><script>
+for(const id of ['trial-create','trial-plate'])document.getElementById(id).onclick=()=>{
+  window.pocketPending ||= id
+  document.getElementById('load-note').hidden=false
+  document.getElementById('lite-status').textContent='正在准备 · Preparing…'
+}
+</script><script>// Runs on the standalone HTTPS home page only. Keep the full file:// build self-contained.
 ;(() => {
   const url=new URL('./pocket/index.html',location.href)
+  const manifest={"full":["index.html",1303871,"oLEmh9P9N6Wxy3N9v12GNrLmPqSYU5+RSKI+2fjZmHQ="],"cad-core":["cad-core-199466a4e05da3710030b25f.bin",100875,"GZRmpOBdo3EAMLJfJdQu3JrkyomQioAe2Q4Pi4uj8jA="],"cad-three":["cad-three-4ab93afdf1b1f32b5558144a.bin",79012,"Srk6/fGx8ytVWBRKffe9Z3HNIHg1Fa3h69JYXgl8Vgc="],"cad-orbit":["cad-orbit-09c2fd4af8507bee169a3fd5.bin",8180,"CcL9SvhQe+4Wmj/V7o/luo5JdFJs5/BT6gLcCAJABmc="],"cad-man":["cad-man-219b2ddc9d0ce6155769fde3.bin",20374,"IZst3J0M5hVXaf3jzvdTMTNQJAwnoZkMOJLYUntrBc8="],"cad-manBin":["cad-manBin-5661b0e43fee4d2be787024d.bin",226146,"VmGw5D/uTSvnhwJNHnEAWVL57HrsMgE6w2FgN6isnH8="],"cad-local3":["cad-local3-3dc01ab2a3f911c6ba6cea72.bin",26299,"PcAasqP5Eca6bOpy44OiaF1IIlXpQYWMPnbMglKiVno="],"cad-band3":["cad-band3-64293aee7c8896dc318d6bae.bin",939,"ZCk67nyIltwxjWuu0nenZqmq+nQFrFd5kjWepq48iTs="],"cad-worker":["cad-worker-ee09d9c782d1f5d9831d27be.bin",2650,"7gnZx4LR9dmDHSe+vKeaoh93xjItKLaRuHxg514rBhQ="],"cad-licenses":["cad-licenses-06837e7433f94a61e13035cd.bin",4548,"BoN+dDP5SmHhMDXNoccVYfdZXno0ZBPLHt7TfobQIlw="],"cad-ui":["cad-ui-e8778d0ddcd43a1dbcbe2106.bin",46999,"6HeNDdzUOh28viEGbk03PNmhOXHERQD3vhEX0Ou9piM="],"replay":["replay-259eb197f9b431665dcb00fc.bin",42505,"JZ6xl/m0MWZdywD8hHq5VeLlXEodurOnB5ejkvRLRTA="],"studio":["studio-dc471653080a0e6d888d206a.bin",153016,"3EcWUwgKDm2IjSBqvn8iCi48NQeCPzbpnCXSS8RPqK8="]}
   const packed=typeof DecompressionStream==='function'
-  const resource=packed?new URL('./studio.bin',url):url
-  const expected='Kc748otLjQIea1EcjRnwf5byZX885ScsOlVcSZI93I8=', size=1135906
   const el=k=>document.getElementById(k)
-  const status=el('lite-status'), again=el('lite-retry')
-  const refresh=el('lite-refresh')
+  const status=el('lite-status'), again=el('lite-retry'), refresh=el('lite-refresh')
   const parsed=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+  const transfers=new Map(), bypass=new Set(), decode=new TextDecoder('utf-8',{fatal:true})
+  const studio=packed?'studio':'full'
   let busy=false,action
+  const text=(zh,en)=>document.documentElement.lang.startsWith('en')?en:zh
+  const mismatch=()=>Error('version')
+  async function verify(data,sha){
+    const hash=await crypto.subtle.digest('SHA-256',data)
+    if(btoa(String.fromCharCode(...new Uint8Array(hash)))!==sha)throw mismatch()
+  }
+  // This cache contains only build assets, never projects. Cache failures are non-fatal.
+  async function transfer(key,state,background){
+    const [path,size,sha]=manifest[key], asset=new URL(path,url).href
+    const controller=new AbortController()
+    let bucket,timer
+    const reset=()=>{
+      clearTimeout(timer)
+      timer=setTimeout(()=>controller.abort(),30000)
+    }
+    async function read(r){
+      if(r.status===404||r.status===410)throw mismatch()
+      if(!r.ok||!r.body)throw Error('network')
+      const reader=r.body.getReader(),data=new Uint8Array(size)
+      let n=0
+      for(;;){
+        const {done,value}=await reader.read()
+        if(done)break
+        if(n+value.length>size){reader.cancel().catch(()=>{});throw mismatch()}
+        data.set(value,n);n+=value.length
+        state.n=n;reset()
+      }
+      if(n!==size)throw mismatch()
+      await verify(data,sha)
+      return data
+    }
+    try{
+      bucket=await caches.open('cae-pocket-public-v1')
+      const saved=await bucket.match(asset)
+      if(saved)return await read(saved)
+    }catch{
+      if(bucket){
+        bypass.add(key)
+        try{await bucket.delete(asset)}catch{}
+      }
+      state.n=0
+    }finally{clearTimeout(timer)}
+    try{
+      reset()
+      const r=await fetch(asset,{mode:'same-origin',credentials:'omit',redirect:'error',
+        cache:bypass.has(key)?'reload':'force-cache',priority:background?'low':'auto',
+        signal:controller.signal})
+      const data=await read(r)
+      clearTimeout(timer)
+      bypass.delete(key)
+      try{await bucket?.put(asset,new Response(data))}catch{}
+      return data
+    }catch(e){
+      bypass.add(key);controller.abort();throw e
+    }finally{clearTimeout(timer)}
+  }
+  function get(key,background=false){
+    if(!Object.hasOwn(manifest,key))throw Error('resource')
+    if(!transfers.has(key)){
+      const state={n:0}
+      transfers.set(key,state)
+      state.promise=transfer(key,state,background).catch(e=>{transfers.delete(key);throw e})
+    }
+    return transfers.get(key).promise
+  }
+  function progress(keys,node,label){
+    const start=performance.now(),size=keys.reduce((n,k)=>n+manifest[k][1],0)
+    const show=()=>{
+      const n=keys.reduce((n,k)=>n+(transfers.get(k)?.n||0),0)
+      const slow=performance.now()-start>6000?text(' · 网络较慢，请稍候',' · Slow network, please wait'):''
+      node.textContent=label+' '+Math.floor(100*n/size)+'% · '+Math.ceil(size/1024)+' KiB'+slow
+    }
+    show()
+    const timer=setInterval(show,160)
+    return ()=>clearInterval(timer)
+  }
+  async function inflate(data){
+    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
+    return decode.decode(await new Response(stream).arrayBuffer())
+  }
+  function problem(e){
+    return e.message==='version'?text('版本不一致，请重试。','Version mismatch. Please retry.'):
+      text('加载失败，请检查连接后重试。','Could not load. Check the connection and retry.')
+  }
+  // A failed dependency never replaces the editor. Retry the same pinned part in place.
+  async function part(key,popup,signal){
+    const note=document.createElement('div'),line=document.createElement('span')
+    note.className='part-progress';note.translate=false;note.setAttribute('role','status')
+    note.append(line)
+    const closing=new AbortController()
+    if(popup)popup.prepend(note)
+    else if(key==='replay')el('trial-levels').append(note)
+    else{
+      const solver=key==='cad-local3'||key==='cad-band3'
+      const status=el(solver?'sv-status':'sl-msg')
+      status.after(note)
+      status.parentElement.scrollTop=0
+      signal=closing.signal
+      for(const id of (solver?['sv-stop','sl-back','sl-sim']:['sl-back'])){
+        if(key!=='cad-licenses')el(id).addEventListener('click',()=>closing.abort(),{once:true,signal})
+      }
+      if(key!=='cad-licenses')el('solidLab').addEventListener('close',()=>closing.abort(),{once:true,signal})
+    }
+    try{
+      for(;;){
+        const end=progress([key],line,(key==='replay'?text('回放','Replay'):'3D')+' · '+text('正在加载','Loading'))
+        try{
+          if(!signal)return await get(key)
+          return await new Promise((resolve,reject)=>{
+            signal.throwIfAborted()
+            signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
+            get(key).then(resolve,reject)
+          })
+        }
+        catch(e){
+          end()
+          line.textContent=problem(e)
+          const again=document.createElement('button')
+          again.textContent=text('重试','Retry')
+          note.append(again)
+          signal?.throwIfAborted()
+          await new Promise(ok=>{
+            again.onclick=ok
+            signal?.addEventListener('abort',ok,{once:true})
+          })
+          signal?.throwIfAborted()
+          again.remove()
+        }finally{end()}
+      }
+    }finally{closing.abort();note.remove()}
+  }
   async function launch(id){
     if(busy)return
     if(location.protocol==='file:'){
@@ -221,54 +372,36 @@ body[data-tab=projects] main>header{display:none}
     }
     action=id;busy=true;again.hidden=refresh.hidden=true
     status.parentElement.hidden=false
-    status.textContent='正在加载 0%'
-    const controller=new AbortController()
-    const transfer=packed?658136:size
-    let timer
-    function reset(){
-      clearTimeout(timer)
-      timer=setTimeout(()=>controller.abort(),30000)
-    }
+    status.translate=false
+    const end=progress([studio],status,text('正在加载','Loading'))
     try{
-      reset()
-      const r=await fetch(resource,{mode:'same-origin',credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal})
-      if(!r.ok||!r.body)throw Error()
-      let bytes=0
-      const input=r.body.pipeThrough(new TransformStream({
-        transform(value,next){
-          reset()
-          bytes+=value.byteLength
-          if(bytes>transfer)throw Error('version')
-          status.textContent='正在加载 '+Math.floor(100*bytes/transfer)+'%'
-          next.enqueue(value)
-        }
-      }))
-      const stream=packed?input.pipeThrough(new DecompressionStream('gzip')):input
-      const reader=stream.getReader(),buf=new Uint8Array(size)
-      let n=0
-      for(;;){
-        const {done,value}=await reader.read()
-        if(done)break
-        if(n+value.length>size){controller.abort();throw Error('version')}
-        buf.set(value,n);n+=value.length
-      }
-      const hash=await crypto.subtle.digest('SHA-256',buf)
-      if(n!==size||bytes!==transfer||btoa(String.fromCharCode(...new Uint8Array(hash)))!==expected)throw Error('version')
-      const source=new TextDecoder().decode(buf)
-      // Keep the root URL and storage origin. Only pinned, complete build bytes reach the parser.
+      const bytes=await get(studio)
+      const source=packed?await inflate(bytes):decode.decode(bytes)
       await parsed
       window.pocketLaunch=action
+      window.pocketPart=part
+      window.pocketReplay=async()=>JSON.parse(await inflate(await part('replay')))
       document.open()
       document.write(source)
       document.close()
-      return
     }catch(e){
-      controller.abort()
-      status.textContent=e.message==='version'?'版本不一致，请重试。':'加载失败，请检查连接后重试。'
+      status.textContent=problem(e)
       again.hidden=false
       refresh.hidden=e.message!=='version'
-    }finally{clearTimeout(timer);busy=false}
+    }finally{end();busy=false}
   }
+  // Only speculate after the landing page has finished rendering on a fast connection.
+  function warm(){
+    const net=navigator.connection
+    if(!el('lite-status')||!packed||busy||document.hidden||!navigator.onLine||!net||net.saveData||
+        net.effectiveType!=='4g'||net.downlink<1.5||net.rtt>350||location.protocol!=='https:')return
+    const nav=performance.getEntriesByType('navigation')[0]
+    if(!nav||nav.responseEnd>2400||nav.responseEnd-nav.responseStart>800)return
+    get(studio,true).catch(()=>{})
+  }
+  window.addEventListener('load',()=>setTimeout(()=>{
+    if(el('lite-status'))(window.requestIdleCallback||setTimeout)(warm)
+  },1800),{once:true})
   refresh.onclick=()=>location.reload()
   again.onclick=()=>launch(action)
   for(const id of ['trial-create','trial-plate'])el(id).onclick=()=>launch(id)
@@ -319,13 +452,15 @@ body[data-tab=projects] main>header{display:none}
   })
   const deep=()=> {
     const where=location.hash.slice(1)
-    if(['replay','two-hole','my-studies'].includes(where))launch(where==='my-studies'?where:'replay')
+    if(['trial-create','trial-plate','trial-again','trial-bar','my-studies'].includes(where))launch(where)
+    else if(['replay','two-hole'].includes(where))launch('replay')
   }
   window.addEventListener('hashchange',deep)
-  if(new URLSearchParams(location.search).get('case')==='two-hole')launch('replay')
+  if(window.pocketPending)launch(window.pocketPending)
+  else if(new URLSearchParams(location.search).get('case')==='two-hole')launch('replay')
   else deep()
 })()
-</script><small class="compat"><b>Android v0.8.1 Beta</b> 请配套使用 v0.8.1 工作站。旧版 v0.8.0 不支持新版配对。<br><a href="https://github.com/Amano-Tooko/cae-lanes/blob/v0.8.0/docs/pocket/README.md" target="_blank" rel="noopener noreferrer">旧版连接教程</a>　<a href="https://github.com/Amano-Tooko/cae-lanes/releases/download/v0.8.1/CAE-Pocket-beta.apk.sha256" rel="noreferrer">校验下载文件</a></small>
+</script><small class="compat"><b>Android v0.9.0 Beta</b> 请配套使用 v0.9.0 工作站。旧版 v0.8.0 不支持新版配对。<br><a href="https://github.com/Amano-Tooko/cae-lanes/blob/v0.8.0/docs/pocket/README.md" target="_blank" rel="noopener noreferrer">旧版连接教程</a>　<a href="https://github.com/Amano-Tooko/cae-lanes/releases/download/v0.9.0/CAE-Pocket-beta.apk.sha256" rel="noreferrer">校验下载文件</a></small>
 </div>
 <div class="viewer" id="replay">
 <div class="caption"><b>偏心双孔板 · 预计算回放</b><span>未收敛 · 仅诊断</span></div>
@@ -341,11 +476,11 @@ body[data-tab=projects] main>header{display:none}
 <div><div class="tag">02　/　本机三维</div><h2>用一根杆验证位移</h2><p>60 × 20 × 10 mm，轴向拉力 2,000 N。点「三级求解」，用理论端位移 0.003 mm 核对结果。旋转、剖切或播放静力变形演示。</p><button id="trial-bar">试算三维轴拉　→</button></div>
 </div>
 <div class="split" id="workstation">
-<div><div class="tag">03　/　ANDROID + PC</div><h2>把计算交给自己的电脑</h2><p>电脑生成网格、求解并保留原始文件，手机取回结果。只用浏览器也能完成上面的本机试算。</p><small>扫码或输入一次性码需要 Android v0.8.1 Beta 和 v0.8.1 工作站。旧版 v0.8.0 与新协议不兼容，请按旧版教程连接。</small></div>
+<div><div class="tag">03　/　ANDROID + PC</div><h2>把计算交给自己的电脑</h2><p>网页可直接试算开孔板与三维杆。远程装配需要 Android 版和自己的 Windows 工作站，商用软件及许可另备。</p><p><a class="launch" rel="noreferrer" href="https://github.com/Amano-Tooko/cae-lanes/releases/download/v0.9.0/CAE-Pocket-workstation.zip">下载电脑工作站</a>　<a rel="noreferrer" href="https://github.com/Amano-Tooko/cae-lanes/blob/v0.9.0/docs/pocket/WORKSTATION.md">安装与样例</a></p><small>工作站配对与 v0.8.0 不兼容。请配套使用 v0.9.0 App 和工作站。</small></div>
 <ol>
-<li><h3>在电脑上启动</h3><p>在已准备好依赖和构建产物的源码目录运行</p><code>python tools/canvas_abc/station.py --phone-port 14828</code></li>
-<li><h3>通过私有隧道配对</h3><p>仅转发电脑的回环端口 14828 到手机同一端口。打开配套 Android 测试版的「工作站连接」，扫码或输入电脑显示的一次性码。</p></li>
-<li><h3>在原工程取回结果</h3><p>选择可用的 Gmsh + CalculiX，提交三维轴拉。断线后回到同一工程，找回原任务。</p></li>
+<li><h3>在电脑上启动</h3><p>下载工作站 ZIP，解压后运行 install.cmd，再用 start.cmd 启动。</p></li>
+<li><h3>在同一局域网配对</h3><p>用 Android 扫描电脑二维码，在电脑上核对并允许连接。也可沿用私有隧道。</p></li>
+<li><h3>逐单批准并取回</h3><p>用自己的 Abaqus 2022 许可试跑公开梁壳样例。电脑逐单批准，手机查回。支持分场的任务可看合位移、分层应力和归一化振型。</p></li>
 </ol>
 </div>
 <div class="split">
@@ -366,15 +501,16 @@ body[data-tab=projects] main>header{display:none}
 <p class="cn">Umami Cloud 处理 IP 和浏览器信息，统计访问量、来源平台、建模与算例点击、求解次数和下载及仓库点击。统计不含工程、参数或结果。关闭后不影响试算。</p>
 <p class="en">Umami Cloud processes IP and browser information to count visits, source platforms, model and example clicks, solver runs, download and repository clicks. No project data, parameters or results are sent. Opting out does not affect simulation.</p>
 <label><input id="trial-opt" type="checkbox"> 允许访问统计 / Allow analytics</label></details>
+
 <small>仅限公开算例。此页不连接工作站。草稿保存在当前浏览器和站点，换域名后请回原网址查看。三维需要 WebGL 2，计算需要 WebAssembly。结果仅供教学和复核。</small>
 </div></div>
 <section id="my-studies"><h2>我的工程</h2>
 <div id="draft-counts" aria-live="polite"></div>
 <button id="load-my-studies">打开工程列表</button>
-<a class="launch" href="./pocket/index.html" download="CAE-Pocket.html">下载离线版</a>
+<a class="launch" href="./pocket/offline.html" download="CAE-Pocket.html">下载离线版</a>
 <p>加载工作台后可恢复本机草稿。</p></section></main><script>// Translate presentation nodes only. Never use localized strings as solver inputs, keys or saved labels.
 ;(() => {
-  const dict={"立即开始建模":"Start modeling","体验仿真算例":"Try a simulation","下载":"Get","免安装":"No installation","免注册":"No sign-up","从空白画布开始":"Start with a blank canvas","或试算预设开孔板":"or try a plate with a hole","旧版连接教程":"Legacy setup","校验下载文件":"Verify download","偏心双孔板":"Offset holes","预计算回放":"Recorded results","未收敛":"Not converged","仅诊断":"Diagnostic only","合成双孔板有限元云图":"Two-hole plate stress contours","点击三角形查看单元等效应力":"Select a triangle for its equivalent stress","网格线":"Mesh","平面应力模型":"Plane stress","切换网格等级或点选单元":"Switch meshes or select an element","网格未收敛":"Mesh not converged","仅供诊断":"Diagnostic only","本机二维":"On-device 2D","从孔边看应力集中":"Stress around a hole","中心孔直径":"central hole diameter","修改厚度或拉应力":"Change the thickness or traction","给孔边加密":"refine the hole edge","再运行四级仿真":"then solve on four meshes","对照相邻网格的孔顶应力变化":"Compare crown stresses across levels","编辑二维开孔板":"Edit the plate","本机三维":"On-device 3D","用一根杆验证位移":"Check axial displacement","轴向拉力":"axial force","点":"Point","三级求解":"Solve 3 levels","用理论端位移":"Compare with the analytical tip displacement of","核对结果":"Check results","旋转":"Rotate","剖切或播放静力变形演示":"cut or animate the scaled static displacement","试算三维轴拉":"Try the axial bar","把计算交给自己的电脑":"Use your own computer","电脑生成网格":"Your PC meshes","求解并保留原始文件":"solves and keeps the raw files","手机取回结果":"Your phone retrieves results","只用浏览器也能完成上面的本机试算":"The examples above also run in a browser","与新协议不兼容":"cannot use this protocol","请配套使用":"Pair it with","选择可用的":"Select an available","提交三维轴拉":"submit the axial bar","断线后回到同一工程":"After a disconnect reopen the same project","找回原任务":"and resume the job","从轮廓到云图":"From outline to contours","手绘或导入":"Sketch or import a","轮廓":"profile","设置材料":"assign material","约束和载荷":"constraints and loads","本机三维限小型模型和线弹性":"Local 3D supports small linear elastic models","文字修改使用本地规则":"Text edits use local rules","辅助需另行配置电脑端通道并主动提交":"assistance requires a configured desktop channel and explicit submission","读懂计算边界":"Scope and limits","本页双孔板是公开合成模型":"The replay uses a public synthetic plate","右边局部受拉":"loaded on part of its right edge","最近两次位移变化约":"The last two displacement changes were","和":"and","未连续满足":"not both within the","判据":"tolerance","商业求解器仅有部分桌面接口":"Only selected commercial desktop adapters exist","需另行授权":"Separate licenses are required","手机无法派发":"Mobile submission is unavailable","算例复核":"Verification","同一张网格":"One mesh","两套求解器":"two solvers","整板端面拉应力":"Full plate end traction","孔弧":"hole arc","段":"segments","比较孔顶":"compare crown","参考长板的本机结果为":"The long plate gives","为":"is","相对差":"relative difference","换成":"For a","孔径":"Hole diameter","的方板":"square plate","相对差为":"the difference is","复核未通过":"Check failed","差值以":"Differences use","为基准":"as reference","仅适用于这两个工况":"These figures cover only these cases","不能作为通用误差保证":"They do not guarantee general accuracy","教程":"Guide","双孔板回放":"Two-hole replay","仅限公开算例":"Public examples only","此页不连接工作站":"No workstation connection","草稿保存在当前浏览器和站点":"Drafts stay in this browser on this site","换域名后请回原网址查看":"Use the original URL to access older drafts","三维需要":"3D requires","计算需要":"Local solving requires","结果仅供教学和复核":"For education and verification only","双孔板网格等级":"Two-hole mesh level","节点":"nodes","三角形":"triangles","单元值":"element values","单元":"Element","工程台":"Studio","工程":"Projects","开孔板":"Plate","线弹性":"Linear elastic","板":"plate","离线":"Offline","约束":"Constraint","位移":"Displacement","网格":"Mesh","孔顶":"Crown","演示":"Play","网格等级":"Mesh level","读":"Read","结果":"Results","派发":"Submit","可用":"to use","端面拉应力":"End traction","任务":"Tasks","平面应力":"Plane stress","四级仿真":"Solve 4 levels","孔边加密":"Near hole","诊断":"Diagnostic","未通过":"Failed","失败":"Failed","打开":"Open","参考长板":"Reference plate","通道":"channel","拉应力":"Traction","版本":"Version","从":"From","到":"to","变化":"change","收敛":"Convergence","我":"Me","工作站":"Workstation","使用文档":"Docs","我的工程":"My projects","移动工程台":"Mobile studio","静力分析":"Static analysis","把有限元仿真":"Finite elements","装进口袋":"in your pocket","轻量模型手机直接算":"Run small models on your phone","复杂工程连接":"For larger jobs, connect to","自己的工作站":"your workstation","在电脑上启动":"Start on your PC","在已准备好依赖和构建产物的源码目录运行":"From a prepared source checkout run","通过私有隧道配对":"Pair via private tunnel","仅转发电脑的回环端口":"Forward only the loopback port","到手机同一端口":"to the same phone port","打开配套":"Open the matching","测试版的":"test build","工作站连接":"Workstation setup","扫码或输入电脑显示的一次性码":"Scan or enter the one-time code on the PC","在原工程取回结果":"Retrieve results","材料":"Material","边界":"Boundary","偏心":"Eccentric","移动":"Move","孔":"Hole","双孔":"Two holes","两个":"Two","个":"items","厚度":"Thickness","整板":"Whole plate","端面":"End face","原":"Original","的":"of","力":"Force","拉力":"Tension","应力":"Stress","面应力":"Surface stress","长":"Length","厚":"Thickness","孔直径":"Diameter","直径":"Diameter","改":"change","设":"set","成":"to","是":"is","请":"Please","查看":"View","复核":"Verify","计算":"Compute","把":"set","并":"and","与":"and","中心孔":"Center hole","开孔":"Hole","本机":"Local","通过":"Passed","生成网格":"Generate mesh","或":"or","四级":"4 levels","求解":"Solve","满足":"Met","差":"difference","按":"in","工况":"Load case","空白":"Blank","选择":"Select","手绘":"Sketch","文字修改":"Text edits","本地规则":"Local rules (Chinese input)","静力":"Static","等":"etc.","请检查":"Check","开始":"Start","中心":"Center","轴":"Axis","文件":"file","导入":"Import","建模":"Model","不支持":"Unsupported","以":"in","计":"units","编辑":"Edit","加密":"Refine","当前":"Current","空白画布":"Blank canvas","保存":"Save","仿真":"Analysis","回放":"Replay","电脑":"PC","中":"Medium","静力变形":"Static deformation","点选":"Select","面":"Face","的工作站":"workstation","或点":"or choose","端口":"Port","检查连接":"Check link","三维轴拉":"Axial bar","剖切":"Section","未开启第三方访问统计":"Third-party tracking is disabled","检查":"Check","手机有限元仿真":"Mobile finite element analysis","未":"Not","二维":"2D","三维":"3D","孔边":"Bore","右":"Right","求解器":"Solver","等效应力":"von Mises stress","等效":"Equivalent","加载失败":"Load failed","重试":"Retry","下载 Android":"Get Android","访问统计":"Analytics","试算":"Try","需要":"Requires","支持":"supported","加载工作台":"Load studio","加载失败，请检查连接后重试。":"Could not load. Check the connection and retry.","版本不一致，请重试。":"Version mismatch. Please retry.","加载工作台后可恢复本机草稿":"Open the studio to resume local projects","开启":"On","局部":"Local","原始":"Raw","方板":"square plate","正在加载":"Loading","下载离线版":"Save offline copy","模型":"Model","预设开孔板":"Plate example","轻量模型手机直接算，":"Run small models on your phone.","免安装、免注册。从空白画布开始，或试算预设开孔板。":"Start with a blank canvas or try a plate with a hole. No install or sign-up required.","300 × 100 × 1 mm，中心孔直径 20 mm。修改厚度或拉应力，给孔边加密，再运行四级仿真。对照相邻网格的孔顶应力变化。":"Edit the thickness or traction on a 300 × 100 × 1 mm plate with a 20 mm hole. Refine the mesh around the hole and compare crown stresses across four meshes.","60 × 20 × 10 mm，轴向拉力 2,000 N。点「三级求解」，用理论端位移 0.003 mm 核对结果。旋转、剖切或播放静力变形演示。":"Apply 2,000 N along a 60 × 20 × 10 mm bar. Select “Solve 3 levels” and compare tip displacement with the analytical 0.003 mm. Rotate, cut or animate the scaled static displacement.","电脑生成网格、求解并保留原始文件，手机取回结果。只用浏览器也能完成上面的本机试算。":"Your computer meshes the part, runs the solver and keeps the raw files. Your phone retrieves the results. Both examples above also run in the browser.","仅转发电脑的回环端口 14828 到手机同一端口。打开配套 Android 测试版的「工作站连接」，扫码或输入电脑显示的一次性码。":"Forward the loopback port 14828 to the same port on the phone through a private tunnel. In the matching Android test build, open the workstation panel and scan the QR code or enter the one-time code.","选择可用的 Gmsh + CalculiX，提交三维轴拉。断线后回到同一工程，找回原任务。":"Choose Gmsh + CalculiX when available. Submit the bar analysis. If disconnected, resume the same job in this project.","手绘或导入 DXF 轮廓，设置材料、约束和载荷。本机三维限小型模型和线弹性。文字修改使用本地规则。AI 辅助需另行配置电脑端通道并主动提交。":"Sketch or import a DXF profile, then assign material, constraints and loads. Local 3D is limited to small linear elastic models. Text edits use local Chinese rules. AI requires a configured desktop channel and explicit submission.","本页双孔板是公开合成模型，右边局部受拉，最近两次位移变化约 3.63% 和 1.56%，未连续满足 2% 判据。商业求解器仅有部分桌面接口，需另行授权，手机无法派发。":"The synthetic two-hole plate is loaded on part of its right edge. The last two displacement changes were 3.63% and 1.56%. Both must be within 2%. Commercial solvers require separate desktop licenses and cannot be dispatched from this app.","整板端面拉应力 10 MPa，孔弧 48 段，比较孔顶 S11。参考长板的本机结果为 31.529 MPa，CalculiX 为 31.597 MPa，":"With 10 MPa end traction and 48 hole arc segments, S11 at the crown of the reference plate is 31.529 MPa locally and 31.597 MPa in CalculiX, a ","。换成 100 × 100 × 5 mm、孔径 10 mm 的方板，相对差为":". For a 100 × 100 × 5 mm square plate with a 10 mm hole, the relative difference is","。差值以 CalculiX 为基准，仅适用于这两个工况，不能作为通用误差保证。":". Both differences are relative to CalculiX. They apply only to these two cases and provide no general accuracy guarantee.","仅限公开算例。此页不连接工作站。草稿保存在当前浏览器和站点，换域名后请回原网址查看。三维需要 WebGL 2，计算需要 WebAssembly。结果仅供教学和复核。":"Public examples only. This site has no workstation connection. Drafts stay in this browser under the original site address. 3D requires WebGL 2. Solving requires WebAssembly. For education and verification only.","网格未收敛，仅供诊断。":"The mesh has not converged. Diagnostic only.","平面应力模型，切换网格等级或点选单元。网格未收敛，仅供诊断。":"Plane stress. Choose a mesh or select an element. The mesh has not converged. Diagnostic only.","打开工程列表":"Open project list","读取工程列表失败":"Could not read projects","刷新首页":"Reload page","加载工作台后可恢复本机草稿。":"Open the studio to manage drafts stored in this browser.","扫码或输入一次性码需要 Android v0.8.1 Beta 和 v0.8.1 工作站。旧版 v0.8.0 与新协议不兼容，请按旧版教程连接。":"Use Android v0.8.1 Beta with the v0.8.1 workstation for QR or manual pairing. The v0.8.0 app cannot use this protocol. See the legacy guide for v0.8.0.","请配套使用 v0.8.1 工作站。":"Use the v0.8.1 workstation.","旧版 v0.8.0 不支持新版配对。":"The v0.8.0 app uses legacy pairing.","请配套使用 v0.8.1 工作站。旧版 v0.8.0 不支持新版配对。":"Use the v0.8.1 workstation. The v0.8.0 app uses legacy pairing."}
+  const dict={"算例":"Examples","立即开始建模":"Start modeling","体验仿真算例":"Try a simulation","下载":"Get","免安装":"No installation","免注册":"No sign-up","从空白画布开始":"Start with a blank canvas","或试算预设开孔板":"or try a plate with a hole","旧版连接教程":"Legacy setup","校验下载文件":"Verify download","偏心双孔板":"Offset holes","预计算回放":"Recorded results","未收敛":"Not converged","仅诊断":"Diagnostic only","合成双孔板有限元云图":"Two-hole plate stress contours","点击三角形查看单元等效应力":"Select a triangle for its equivalent stress","网格线":"Mesh","平面应力模型":"Plane stress","切换网格等级或点选单元":"Switch meshes or select an element","网格未收敛":"Mesh not converged","仅供诊断":"Diagnostic only","本机二维":"On-device 2D","从孔边看应力集中":"Stress around a hole","中心孔直径":"central hole diameter","修改厚度或拉应力":"Change the thickness or traction","给孔边加密":"refine the hole edge","再运行四级仿真":"then solve on four meshes","对照相邻网格的孔顶应力变化":"Compare crown stresses across levels","编辑二维开孔板":"Edit the plate","本机三维":"On-device 3D","用一根杆验证位移":"Check axial displacement","轴向拉力":"axial force","点":"Point","三级求解":"Solve 3 levels","用理论端位移":"Compare with the analytical tip displacement of","核对结果":"Check results","旋转":"Rotate","剖切或播放静力变形演示":"cut or animate the scaled static displacement","试算三维轴拉":"Try the axial bar","把计算交给自己的电脑":"Use your own computer","请配套使用":"Pair it with","从轮廓到云图":"From outline to contours","手绘或导入":"Sketch or import a","轮廓":"profile","设置材料":"assign material","约束和载荷":"constraints and loads","本机三维限小型模型和线弹性":"Local 3D supports small linear elastic models","文字修改使用本地规则":"Text edits use local rules","辅助需另行配置电脑端通道并主动提交":"assistance requires a configured desktop channel and explicit submission","读懂计算边界":"Scope and limits","本页双孔板是公开合成模型":"The replay uses a public synthetic plate","右边局部受拉":"loaded on part of its right edge","最近两次位移变化约":"The last two displacement changes were","和":"and","未连续满足":"not both within the","判据":"tolerance","商业求解器仅有部分桌面接口":"Only selected commercial desktop adapters exist","需另行授权":"Separate licenses are required","手机无法派发":"Mobile submission is unavailable","算例复核":"Verification","同一张网格":"One mesh","两套求解器":"two solvers","整板端面拉应力":"Full plate end traction","孔弧":"hole arc","段":"segments","比较孔顶":"compare crown","参考长板的本机结果为":"The long plate gives","为":"is","相对差":"relative difference","换成":"For a","孔径":"Hole diameter","的方板":"square plate","相对差为":"the difference is","复核未通过":"Check failed","差值以":"Differences use","为基准":"as reference","仅适用于这两个工况":"These figures cover only these cases","不能作为通用误差保证":"They do not guarantee general accuracy","教程":"Guide","双孔板回放":"Two-hole replay","仅限公开算例。此页不连接工作站。草稿保存在当前浏览器和站点，换域名后请回原网址查看。三维需要 WebGL 2，计算需要 WebAssembly。结果仅供教学和复核。":"Public examples only. This page does not connect to a workstation. Drafts stay in the current browser on the original site. 3D needs WebGL 2 and simulations need WebAssembly. For teaching and verification only.","仅限公开算例":"Public examples only","此页不连接工作站":"No workstation connection","草稿保存在当前浏览器和站点":"Drafts stay in this browser on this site","换域名后请回原网址查看":"Use the original URL to access older drafts","三维需要":"3D requires","计算需要":"Local solving requires","结果仅供教学和复核":"For education and verification only","双孔板网格等级":"Two-hole mesh level","节点":"nodes","三角形":"triangles","单元值":"element values","单元":"Element","工程台":"Studio","工程":"Projects","开孔板":"Plate","线弹性":"Linear elastic","板":"plate","离线":"Offline","约束":"Constraint","位移":"Displacement","网格":"Mesh","孔顶":"Crown","演示":"Play","网格等级":"Mesh level","读":"Read","结果":"Results","派发":"Submit","端面拉应力":"End traction","任务":"Tasks","平面应力":"Plane stress","四级仿真":"Solve 4 levels","孔边加密":"Near hole","诊断":"Diagnostic","未通过":"Failed","失败":"Failed","打开":"Open","参考长板":"Reference plate","通道":"channel","拉应力":"Traction","版本":"Version","从":"From","到":"to","变化":"change","收敛":"Convergence","我":"Me","工作站":"Workstation","使用文档":"Docs","我的工程":"My projects","移动工程台":"Mobile studio","静力分析":"Static analysis","把有限元仿真":"Finite elements","装进口袋":"in your pocket","轻量模型手机直接算":"Run small models on your phone","复杂工程连接":"For larger jobs, connect to","自己的工作站":"your workstation","在电脑上启动":"Start on your computer","材料":"Material","边界":"Boundary","偏心":"Eccentric","移动":"Move","孔":"Hole","双孔":"Two holes","两个":"Two","个":"items","厚度":"Thickness","整板":"Whole plate","端面":"End face","原":"Original","的":"of","力":"Force","拉力":"Tension","应力":"Stress","面应力":"Surface stress","长":"Length","厚":"Thickness","孔直径":"Diameter","直径":"Diameter","改":"change","设":"set","成":"to","是":"is","请":"Please","查看":"View","复核":"Verify","计算":"Compute","把":"set","并":"and","与":"and","中心孔":"Center hole","开孔":"Hole","本机":"Local","通过":"Passed","或":"or","四级":"4 levels","求解":"Solve","满足":"Met","差":"difference","工况":"Load case","空白":"Blank","手绘":"Sketch","文字修改":"Text edits","本地规则":"Local rules (Chinese input)","静力":"Static","等":"etc.","请检查":"Check","开始":"Start","中心":"Center","轴":"Axis","沿":"Along","文件":"file","导入":"Import","建模":"Model","不支持":"Unsupported","以":"in","计":"units","编辑":"Edit","加密":"Refine","当前":"Current","空白画布":"Blank canvas","保存":"Save","仿真":"Analysis","回放":"Replay","电脑":"PC","中":"Medium","静力变形":"Static deformation","点选":"Select","面":"Face","的工作站":"workstation","或点":"or choose","检查连接":"Check link","三维轴拉":"Axial bar","剖切":"Section","检查":"Check","手机有限元仿真":"Mobile finite element analysis","未":"Not","二维":"2D","三维":"3D","孔边":"Bore","右":"Right","求解器":"Solver","等效应力":"von Mises stress","等效":"Equivalent","层":"layers","及":"and","加载失败":"Load failed","重试":"Retry","下载 Android":"Get Android","试算":"Try","需要":"Requires","支持":"supported","加载工作台":"Load studio","加载失败，请检查连接后重试。":"Could not load. Check the connection and retry.","版本不一致，请重试。":"Version mismatch. Please retry.","加载工作台后可恢复本机草稿":"Open the studio to resume local projects","局部":"Local","方板":"square plate","正在加载":"Loading","下载离线版":"Save offline copy","模型":"Model","预设开孔板":"Plate example","轻量模型手机直接算，":"Run small models on your phone.","免安装、免注册。从空白画布开始，或试算预设开孔板。":"Start with a blank canvas or try a plate with a hole. No install or sign-up required.","300 × 100 × 1 mm，中心孔直径 20 mm。修改厚度或拉应力，给孔边加密，再运行四级仿真。对照相邻网格的孔顶应力变化。":"Edit the thickness or traction on a 300 × 100 × 1 mm plate with a 20 mm hole. Refine the mesh around the hole and compare crown stresses across four meshes.","60 × 20 × 10 mm，轴向拉力 2,000 N。点「三级求解」，用理论端位移 0.003 mm 核对结果。旋转、剖切或播放静力变形演示。":"Apply 2,000 N along a 60 × 20 × 10 mm bar. Select “Solve 3 levels” and compare tip displacement with the analytical 0.003 mm. Rotate, cut or animate the scaled static displacement.","手绘或导入 DXF 轮廓，设置材料、约束和载荷。本机三维限小型模型和线弹性。文字修改使用本地规则。AI 辅助需另行配置电脑端通道并主动提交。":"Sketch or import a DXF profile, then assign material, constraints and loads. Local 3D is limited to small linear elastic models. Text edits use local Chinese rules. AI requires a configured desktop channel and explicit submission.","本页双孔板是公开合成模型，右边局部受拉，最近两次位移变化约 3.63% 和 1.56%，未连续满足 2% 判据。商业求解器仅有部分桌面接口，需另行授权，手机无法派发。":"The synthetic two-hole plate is loaded on part of its right edge. The last two displacement changes were 3.63% and 1.56%. Both must be within 2%. Commercial solvers require separate desktop licenses and cannot be dispatched from this app.","整板端面拉应力 10 MPa，孔弧 48 段，比较孔顶 S11。参考长板的本机结果为 31.529 MPa，CalculiX 为 31.597 MPa，":"With 10 MPa end traction and 48 hole arc segments, S11 at the crown of the reference plate is 31.529 MPa locally and 31.597 MPa in CalculiX, a ","。换成 100 × 100 × 5 mm、孔径 10 mm 的方板，相对差为":". For a 100 × 100 × 5 mm square plate with a 10 mm hole, the relative difference is","。差值以 CalculiX 为基准，仅适用于这两个工况，不能作为通用误差保证。":". Both differences are relative to CalculiX. They apply only to these two cases and provide no general accuracy guarantee.","网格未收敛，仅供诊断。":"The mesh has not converged. Diagnostic only.","平面应力模型，切换网格等级或点选单元。网格未收敛，仅供诊断。":"Plane stress. Choose a mesh or select an element. The mesh has not converged. Diagnostic only.","打开工程列表":"Open project list","读取工程列表失败":"Could not read projects","刷新首页":"Reload page","加载工作台后可恢复本机草稿。":"Open the studio to manage drafts stored in this browser.","正在准备":"Preparing","请配套使用 v0.9.0 工作站。":"Use the v0.9.0 workstation.","旧版 v0.8.0 不支持新版配对。":"The v0.8.0 app uses legacy pairing.","请配套使用 v0.9.0 工作站。旧版 v0.8.0 不支持新版配对。":"Use the v0.9.0 workstation. The v0.8.0 app uses legacy pairing.","下载工作站 ZIP，解压后运行 install.cmd，再用 start.cmd 启动。":"Extract the station ZIP, run install.cmd, then start.cmd.","在同一局域网配对":"Pair on a trusted LAN","用 Android 扫描电脑二维码，在电脑上核对并允许连接。也可沿用私有隧道。":"Scan the QR code in the Android app. Confirm the device on your computer. Private tunneling is still available.","逐单批准并取回":"Approve each licensed job","用自己的 Abaqus 2022 许可试跑公开梁壳样例。电脑逐单批准，手机查回。支持分场的任务可看合位移、分层应力和归一化振型。":"Try the public frame with your own Abaqus 2022 license. Approve each run on the PC. Compatible jobs show displacement magnitude, ply stresses and normalized modes on Android.","网页可直接试算开孔板与三维杆。远程装配需要 Android 版和自己的 Windows 工作站，商用软件及许可另备。":"The browser runs the plate and 3D bar locally. Remote assemblies need Android and your Windows workstation with a separately licensed solver.","下载电脑工作站":"Download workstation","安装与样例":"Setup & sample","工作站配对与 v0.8.0 不兼容。请配套使用 v0.9.0 App 和工作站。":"Pairing is incompatible with v0.8.0. Use the matching v0.9.0 app and workstation."}
   const query=new URLSearchParams(location.search).get('lang')
   const ok=x=>x==='zh'||x==='en'
   const pref='cae.pocket.language.v1'
@@ -496,13 +632,32 @@ body[data-tab=projects] main>header{display:none}
   c.fillStyle=gradient;c.fillRect(0,0,256,1)
   const rgb=c.getImageData(0,0,256,1).data
   let active=Math.min(2,rows.length-1), wire=true, paths=[], hit=-1
-  const buttons=rows.map(({level},i)=>{
+  function levelButton({level},i){
     const b=document.createElement('button')
     b.textContent=level;b.setAttribute('aria-label','双孔板网格等级 '+level)
     el('trial-levels').insertBefore(b,el('load-replay')||el('trial-wire'))
     b.onclick=()=>{active=i;hit=-1;draw()}
     return b
-  })
+  }
+  const buttons=rows.map(levelButton)
+  // Only the online split build supplies a replay loader. Offline rows stay inline.
+  if(rows.length===1 && !el('lite-status') && window.pocketReplay){
+    const more=document.createElement('button')
+    more.textContent='20 / 32 / 48 →'
+    el('trial-levels').insertBefore(more,el('trial-wire'))
+    more.onclick=async()=>{
+      more.disabled=true
+      const rest=await window.pocketReplay()
+      more.remove()
+      for(const row of rest)buttons.push(levelButton(row,rows.push(row)-1))
+      active=2;hit=-1;draw()
+    }
+    const deep=()=>{
+      if(['#two-hole','#replay'].includes(location.hash)||el('projects').dataset.landing==='replay')more.click()
+    }
+    window.addEventListener('hashchange',deep)
+    deep()
+  }
   el('trial-wire').onclick=()=>{wire=!wire;draw()}
   function draw(){
     if(!canvas.clientWidth)return
@@ -560,17 +715,20 @@ body[data-tab=projects] main>header{display:none}
   intro.textContent = '在这里继续编辑或重命名已保存的工程。草稿保存在当前浏览器中。'
   intro.after(el('projects').querySelector('.domainHead'), el('domainList'), el('cadFolder'), el('plateFolder'))
   const id = el('projects').dataset.landing
-  if(id) requestAnimationFrame(()=>{
+  // A frame may run before the inline locale script in the offline document.
+  // Resolve the language before assigning a permanent name to the new project.
+  if(id) document.addEventListener('DOMContentLoaded',()=>{
     if(['trial-create','trial-plate','trial-again','trial-bar'].includes(id))el(id).click()
     else el(id)?.scrollIntoView()
-  })
+  },{once:true})
 })()
 </script><script>// Invoked only by the explicit Pages build. Never load third-party code.
 // An event means an action, not acceptance, a completed download, or a Star.
-;(function (website, endpoint, events) {
+;(function (website, endpoint, events, standalone) {
   'use strict'
-  const path = location.pathname.startsWith('/pocket/') ? '/pocket/' : '/'
-  if (location.origin !== 'https://caepocket.cn' ||
+  const path = standalone ? (location.pathname.startsWith('/pocket/') ? '/pocket/' : '/') : '/cae-lanes/pocket/'
+  const host = standalone ? 'caepocket.cn' : 'amano-tooko.github.io'
+  if (location.origin !== 'https://'+host ||
       ![path, path+'index.html'].includes(location.pathname) || window.top !== window) return
 
   const ui = document.getElementById('trial-privacy')
@@ -578,7 +736,7 @@ body[data-tab=projects] main>header{display:none}
   const note = document.getElementById('trial-pref')
   const preference = 'cae/pocket/no-metrics/v1'
   const pending = new Set()
-  let viewed = window.__pocketViewSent === true, stopped = false
+  let viewed = standalone && window.__pocketViewSent === true, stopped = false
 
   function refresh() {
     const blocked = navigator.globalPrivacyControl === true ||
@@ -588,7 +746,8 @@ body[data-tab=projects] main>header{display:none}
     catch { disabled = true }
     option.disabled = disabled
     option.checked = !(stopped || disabled || stored)
-    note.textContent = document.documentElement.lang.startsWith('en') ? (option.checked?'On':'Off') : blocked ? '已遵循浏览器隐私设置' :
+    note.textContent = standalone && document.documentElement.lang==='en' ?
+      (option.checked ? 'On' : 'Off') : blocked ? '已遵循浏览器隐私设置' :
       disabled ? '存储不可用，已关闭' : option.checked ? '已开启，可关闭' : '已关闭'
     if (!option.checked) for (const req of pending) req.abort()
   }
@@ -599,8 +758,9 @@ body[data-tab=projects] main>header{display:none}
       douyin: ['douyin.com', 'iesdouyin.com'],
       xiaohongshu: ['xiaohongshu.com', 'xhslink.com'],
       bilibili: ['bilibili.com', 'b23.tv'],
-      zhihu:['zhihu.com'], reddit:['reddit.com'], github: ['github.com']
+      github: ['github.com']
     }
+    if (standalone) Object.assign(sites, {zhihu:['zhihu.com'], reddit:['reddit.com']})
     const tag = new URLSearchParams(location.search).get('utm_source')
     if (Object.keys(sites).includes(tag)) return tag
     try {
@@ -616,7 +776,7 @@ body[data-tab=projects] main>header{display:none}
     if (pending.size >= 6 || !option.checked || navigator.onLine === false) return
     let timer, req
     try {
-      const payload = {website, hostname: 'caepocket.cn', url, title: 'CAE Pocket'}
+      const payload = {website, hostname: host, url, title: 'CAE Pocket'}
       if (name) payload.name = name
       req = new AbortController()
       pending.add(req)
@@ -637,7 +797,8 @@ body[data-tab=projects] main>header{display:none}
     if (!option.isConnected || stopped || !option.checked || navigator.onLine === false || document.prerendering) return
     if (!viewed) {
       if (document.visibilityState !== 'visible') return
-      viewed = window.__pocketViewSent = true
+      viewed = true
+      if (standalone) window.__pocketViewSent = true
       post()
     }
     if (name) post(name)
@@ -663,16 +824,28 @@ body[data-tab=projects] main>header{display:none}
   ui.hidden = false
 
   for (const name of events) window.addEventListener('pocket:'+name, () => count(name))
-
-  const links = [
-   ['#trial-create,#create','model_click'],
-   ['#trial-plate,#trial-again,#trial-bar','example_click'],
-   ['#trial a[href$=".apk"]','apk_click'],
-   ['#trial a[href="https://github.com/Amano-Tooko/cae-lanes"]','repo_click']
+  if (standalone) window.addEventListener('pocket-language',refresh)
+  const links = standalone ? [
+    ['#trial-create,#create','model_click'],
+    ['#trial-plate,#trial-again,#trial-bar','example_click'],
+    ['#trial a[href$=".apk"]','apk_click'],
+    ['#trial a[href="https://github.com/Amano-Tooko/cae-lanes"]','repo_click']
+  ] : [
+    ['#trial a[href$=".apk"]','apk_click'],
+    ['#trial-repo','repo_click'],
+    ['#trial-feedback','feedback_click']
   ]
-  function clicked(e){
-    if(!e.isTrusted || (e.type==='auxclick' && e.button!==1))return
-    for(const [sel,n] of links) if(e.target.closest?.(sel)){ count(n);break }
+  function clicked(e) {
+    if (!e.isTrusted || (e.type==='auxclick' && e.button!==1)) return
+    for (const [selector,name] of links) {
+      if (e.target.closest?.(selector)) { count(name); break }
+    }
+  }
+  if (standalone && window.pocketCapture) {
+    document.removeEventListener('click',window.pocketCapture,true)
+    for (const name of window.pocketEarly) count(name)
+    delete window.pocketCapture
+    delete window.pocketEarly
   }
   document.addEventListener('click',clicked,true)
   document.addEventListener('auxclick',clicked,true)
@@ -683,4 +856,5 @@ body[data-tab=projects] main>header{display:none}
   document.addEventListener('visibilitychange', schedule)
   window.addEventListener('load', schedule, {once:true})
 })
-('4ba29130-1d0e-467b-b2d7-b80511b6aa46', 'https://gateway.umami.is/api/send', ["plate_start", "plate_complete", "free_start", "free_complete", "solid_start", "solid_complete"]);</script></body></html>
+
+('4ba29130-1d0e-467b-b2d7-b80511b6aa46', 'https://gateway.umami.is/api/send', ["plate_start", "plate_complete", "free_start", "free_complete", "solid_start", "solid_complete"], true)</script></body></html>
